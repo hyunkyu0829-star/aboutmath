@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="중1부터 고3까지, 10분에 다섯 문제를 푸는 암산 연습"><title>어바웃수학</title><style>
+:root{color-scheme:light;--ink:#15382a;--muted:#466759;--green:#176044;--line:#cddfd4;--mint:#e8f5ec}*{box-sizing:border-box}body{margin:0;background:#f4f9f5;color:var(--ink);font:16px/1.65 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}main,header,footer{width:min(920px,calc(100% - 32px));margin:auto}header{padding:18px 0;font-weight:850}header span{display:inline-grid;place-items:center;background:var(--green);color:white;width:32px;height:32px;border-radius:10px;margin-right:8px}.hero{padding:clamp(26px,6vw,56px);background:var(--mint);border:1px solid var(--line);border-radius:26px}.tag{color:var(--green);font-weight:800;letter-spacing:.06em;font-size:.85rem}h1{font-size:clamp(2.4rem,7vw,4.3rem);line-height:1.12;margin:12px 0;letter-spacing:-.06em}h2,h3{line-height:1.35}p{margin:8px 0}.muted,footer{color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.chips span{border:1px solid var(--line);border-radius:100px;padding:3px 12px;background:white;font-size:.85rem}.card{margin-top:20px;background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px)}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}button,select,input{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:white;color:var(--ink)}button{cursor:pointer;font-weight:750}button.primary{background:var(--green);color:white;border-color:var(--green)}button:hover{box-shadow:0 0 0 2px #b6d8c3}button:disabled{opacity:.6;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #278662;outline-offset:3px}fieldset{border:0;padding:0;margin:0 0 16px}legend{padding:0;margin-bottom:8px}.option{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);cursor:pointer}.option:has(:checked){background:var(--mint);border-color:var(--green)}input{max-width:100%;accent-color:var(--green)}progress{width:100%;accent-color:var(--green);height:12px}.clock{font-variant-numeric:tabular-nums;font-weight:850}.feedback,details{padding:12px 16px;border-radius:12px;background:var(--mint);margin:12px 0}.wrong{background:#fff3e5;color:#633411}details summary{cursor:pointer;font-weight:750}footer{padding:22px 0;font-size:.9rem}[hidden]{display:none!important}
+</style></head><body><header><span aria-hidden="true">∑</span>어바웃수학</header><main><section class="hero"><div class="tag">중1–고3 · 암산 연습</div><h1>어바웃수학</h1><p>하루 10분, 다섯 문제로 수학 감각을 키워 보세요.</p><div class="chips"><span>객관식 + 주관식</span><span>오답 개념과 풀이</span><span>학년별 연습</span></div></section>
+<section class="card" id="setup"><h2>어느 학년 문제를 풀까요?</h2><p class="muted">학년을 고르고 시작하면 10분 타이머가 시작돼요. 계산기 없이 풀어 보세요.</p><div class="row"><label for="grade">학년</label><select id="grade"><option>중학교 1학년</option><option>중학교 2학년</option><option>중학교 3학년</option><option>고등학교 1학년</option><option>고등학교 2학년</option><option>고등학교 3학년</option></select><button class="primary" id="start">5문제 시작하기</button></div></section>
+<section class="card" id="quiz" hidden><div class="row between"><span id="status" class="tag"></span><span class="clock">남은 시간 <span id="clock" role="timer">10:00</span></span></div><progress id="bar" max="5" value="1" aria-label="문제 진행도"></progress><h2 id="question" tabindex="-1"></h2><form id="form"><div id="answers"></div><div class="row"><button type="submit" class="primary" id="submit">정답 확인</button><button type="button" id="skip">건너뛰기</button></div></form><div id="feedback" role="status" hidden></div><button type="button" class="primary" id="next" hidden>다음 문제</button></section>
+<section class="card" id="results" hidden><h2 id="score" tabindex="-1"></h2><p id="summary"></p><div id="review"></div><button class="primary" id="again">같은 학년 다시 풀기</button> <button id="change">학년 바꾸기</button></section></main><footer>어바웃수학 · 학년별 핵심 주제를 가볍게 복습하는 암산 퀴즈</footer>
+<script>
+'use strict';
+// 각 문제: [질문, 정답, 오답 선택지(주관식은 null), 개념, 풀이]
+const bank=[[
+['−7 + 12의 값은?',5,[-19,-5,19],'부호가 다른 두 정수의 덧셈','절댓값의 차는 12 − 7 = 5이고, 절댓값이 더 큰 12가 양수이므로 답은 5예요.'],
+['18과 24의 최대공약수는?',6,null,'최대공약수','18과 24는 모두 6의 배수예요. 18과 24를 6으로 나눈 3과 4는 공약수가 1뿐이므로 답은 6이에요.'],
+['3x + 2 = 14일 때 x는?',4,[3,5,6],'일차방정식과 등식의 성질','양변에서 2를 빼면 3x = 12예요. 양변을 3으로 나누면 x = 4예요.'],
+['좌표 (−2, 3)은 몇 사분면에 있나요? 번호만 입력하세요.',2,null,'좌표평면과 사분면','x좌표가 음수이고 y좌표가 양수이면 왼쪽 위인 제2사분면에 있어요.'],
+['삼각형의 두 내각이 50°, 60°일 때 나머지 내각은 몇 도인가요?',70,[60,80,90],'삼각형의 내각의 합','내각의 합 180°에서 50°와 60°를 빼면 70°예요.']
+],[
+['2³ × 2²의 값은?',32,[16,24,64],'같은 밑의 거듭제곱의 곱','밑은 그대로 두고 지수를 더하면 2⁵ = 32예요.'],
+['x + y = 7, x − y = 3일 때 x는?',5,null,'연립방정식의 가감법','두 식을 더하면 y가 사라져서 2x = 10이 돼요. 따라서 x = 5예요.'],
+['일차함수 y = −2x + 3의 기울기는?',-2,[2,3,-3],'일차함수의 기울기','y = ax + b에서 x의 계수 a가 기울기이므로 −2예요.'],
+['닮은 두 삼각형의 대응변 길이의 비가 1:2입니다. 작은 삼각형의 넓이가 3이면 큰 삼각형의 넓이는?',12,null,'닮은 도형의 넓이비','넓이비는 닮음비의 제곱인 1:4예요. 큰 삼각형의 넓이는 3 × 4 = 12예요.'],
+['공정한 주사위를 한 번 던져 짝수가 나올 확률은?',0.5,[1/3,1/6,2/3],'확률의 기본 계산','가능한 6가지 눈 중 짝수는 2, 4, 6의 3가지예요. 따라서 3/6 = 1/2이에요.']
+],[
+['√49 − √9의 값은?',4,[2,5,10],'제곱근 기호','√49 = 7, √9 = 3이므로 7 − 3 = 4예요.'],
+['x² − 5x + 6 = 0의 두 해 중 큰 값은?',3,null,'인수분해로 푸는 이차방정식','(x − 2)(x − 3) = 0이므로 두 해는 2와 3이에요. 큰 값은 3이에요.'],
+['이차함수 y = (x − 2)² + 1의 최솟값은?',1,[0,2,-1],'이차함수의 꼭짓점','제곱항은 0 이상이고 x = 2일 때 0이 돼요. 따라서 최솟값은 1이에요.'],
+['직각삼각형에서 어떤 예각의 맞은편 변이 3이고 빗변이 5일 때, 그 각의 sin 값은?',0.6,null,'사인과 변의 길이의 비','sin은 맞은편 변 ÷ 빗변이므로 3/5 = 0.6이에요.'],
+['자료 2, 4, 7, 8, 9의 중앙값은?',7,[4,6,8],'중앙값','크기순으로 나열한 5개 값 중 가운데인 세 번째 값은 7이에요.']
+],[
+['(x + 2)²에서 x항의 계수는?',4,[2,-4,1],'완전제곱식의 전개','(x + 2)² = x² + 4x + 4이므로 x항의 계수는 4예요.'],
+['다항식 P(x) = x² + 3을 x − 2로 나눈 나머지는?',7,null,'나머지정리','x − 2로 나눈 나머지는 P(2)예요. 2² + 3 = 7이에요.'],
+['허수단위 i에 대하여 i²의 값은?',-1,[0,1,2],'허수단위','허수단위 i는 제곱이 −1인 수로 정해요. 따라서 i² = −1이에요.'],
+['점 (1, 2)와 (5, 4)의 중점의 x좌표는?',3,null,'선분의 중점','중점의 x좌표는 두 끝점의 x좌표를 평균 내면 돼요. (1 + 5) ÷ 2 = 3이에요.'],
+['서로 다른 책 3권을 한 줄로 배열하는 방법은 몇 가지인가요?',6,[3,8,9],'순열과 곱의 법칙','첫 자리는 3가지, 둘째 자리는 2가지, 마지막은 1가지라서 3 × 2 × 1 = 6가지예요.']
+],[
+['log₂ 8의 값은?',3,[2,4,8],'로그의 정의','밑인 2를 몇 제곱하면 8이 되는지 구해요. 2³ = 8이므로 답은 3이에요.'],
+['첫째항이 3, 공차가 2인 등차수열의 제5항은?',11,null,'등차수열의 일반항','첫째항에서 제5항까지 공차를 네 번 더하므로 3 + 4 × 2 = 11이에요.'],
+['sin(π/2)의 값은?',1,[0,-1,0.5],'단위원과 사인','π/2만큼 회전한 단위원 위 점은 (0, 1)이에요. sin은 y좌표이므로 1이에요.'],
+['함수 f(x) = x²에서 f′(3)의 값은?',6,null,'다항함수의 미분','x²을 미분하면 2x예요. 여기에 x = 3을 대입하면 6이에요.'],
+['lim(x → 2) (3x − 1)의 값은?',5,[4,6,7],'연속함수의 극한','일차함수는 연속이므로 x = 2를 바로 대입해요. 3 × 2 − 1 = 5예요.']
+],[
+['lim(n → ∞) (2 + 1/n)의 값은?',2,[0,1,3],'수열의 극한','n이 한없이 커지면 1/n은 0에 가까워져요. 따라서 극한값은 2예요.'],
+['함수 f(x) = eˣ의 x = 0에서의 미분계수는?',1,null,'지수함수의 미분','eˣ을 미분하면 그대로 eˣ이에요. x = 0이면 e⁰ = 1이에요.'],
+['서로 독립인 두 사건 A, B에서 P(A) = 1/2, P(B) = 1/3일 때 P(A∩B)는?',1/6,[1/5,1/3,0.5],'독립사건의 교집합 확률','두 사건이 독립이면 확률을 곱해요. (1/2) × (1/3) = 1/6이에요.'],
+['두 벡터 (2, 1)과 (3, 0)의 내적은?',6,null,'평면벡터의 내적','대응하는 성분끼리 곱해 더하면 2 × 3 + 1 × 0 = 6이에요.'],
+['이항분포 B(8, 1/4)의 평균은?',2,[1,4,6],'이항분포의 기댓값','이항분포 B(n, p)의 평균은 np이므로 8 × 1/4 = 2예요.']
+]];
+const geometry=[
+[
+['이등변삼각형의 꼭짓각에 이웃한 외각이 140°예요. 밑각 하나는 몇 도인가요?',70,[40,50,110],'외각과 이등변삼각형','꼭짓각은 180° − 140° = 40°예요. 나머지 두 밑각이 같으므로 (180° − 40°) ÷ 2 = 70°예요.'],
+['정다각형의 한 내각이 150°예요. 변은 몇 개인가요?',12,null,'정다각형의 외각','외각 하나는 180° − 150° = 30°예요. 외각의 합은 360°이므로 360 ÷ 30 = 12개예요.']
+],[
+['닮은 두 삼각형의 넓이비가 4:9예요. 작은 삼각형의 둘레가 18이면 큰 삼각형의 둘레는?',27,[24,36,40.5],'넓이비와 둘레비','넓이비 4:9에서 길이비는 2:3이에요. 둘레도 같은 비율로 늘어나므로 18 ÷ 2 × 3 = 27이에요.'],
+['가로 6, 세로 8인 직사각형에서 두 대각선이 만나는 점과 한 꼭짓점 사이의 거리는?',5,null,'피타고라스 정리와 직사각형','대각선은 √(36 + 64) = 10이에요. 두 대각선은 서로를 이등분하므로 거리는 5예요.']
+],[
+['원 밖의 점 P에서 그은 두 접선의 접점은 A, B예요. ∠APB가 50°일 때 작은 중심각 ∠AOB는 몇 도인가요? (O는 원의 중심)',130,[50,100,140],'접선과 반지름의 수직 관계','사각형 OAPB에서 A와 B의 각은 각각 90°예요. 360°에서 90°, 90°, 50°를 빼면 130°예요.'],
+['원 위의 A, B, C에서 원주각 ∠ACB가 35°예요. 점 C를 포함하지 않는 호 AB의 중심각은 몇 도인가요?',70,null,'원주각과 중심각','같은 호에 대한 중심각은 원주각의 두 배이므로 35° × 2 = 70°예요.']
+],[
+['A(0, 0), B(4, 0), C(6, 4)인 삼각형에서 A와 C를 잇는 선분의 중점을 M이라 할 때, 삼각형 ABM의 넓이는?',4,[2,6,8],'좌표평면의 중점과 넓이','M의 y좌표는 (0 + 4) ÷ 2 = 2예요. AB를 밑변으로 잡으면 밑변 4, 높이 2이므로 넓이는 4 × 2 ÷ 2 = 4예요.'],
+['원 x² + y² = 25와 직선 y = 3이 만나는 두 점 사이의 거리는?',8,null,'원의 방정식과 현의 길이','y = 3을 대입하면 x² = 16이에요. 두 교점의 x좌표는 −4와 4이므로 거리는 8이에요.']
+],[
+['삼각형에서 길이가 3, 5인 두 변의 끼인각이 60°예요. 나머지 변의 길이의 제곱은?',19,[15,34,49],'코사인법칙','구하는 제곱은 3² + 5² − 2 × 3 × 5 × cos 60° = 34 − 15 = 19예요.'],
+['삼각형의 두 변의 길이가 4와 6이고 끼인각이 150°예요. 삼각형의 넓이는?',6,null,'사인을 이용한 삼각형의 넓이','sin 150° = sin 30° = 1/2이에요. 넓이는 1/2 × 4 × 6 × 1/2 = 6이에요.']
+],[
+['점 P(3, 4)를 x축 위로 정사영한 점을 Q라고 해요. 벡터 OP와 OQ의 내적은? (O는 원점)',9,[3,12,25],'정사영과 벡터의 내적','Q는 (3, 0)이므로 내적은 3 × 3 + 4 × 0 = 9예요.'],
+['타원 x²/25 + y²/9 = 1의 두 초점 사이의 거리는?',8,null,'타원의 초점','중심에서 초점까지의 거리는 √(25 − 9) = 4예요. 두 초점은 중심 양쪽에 있으므로 거리는 8이에요.']
+]];
+const $=id=>document.getElementById(id);const shuffle=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};const fmt=x=>x===1/6?'1/6':x===1/3?'1/3':x===2/3?'2/3':x===0.5?'1/2':String(x);let items,i,records,deadline,timer;
+function start(){clearInterval(timer);const g=$('grade').selectedIndex;const pool=shuffle(bank[g]);items=shuffle([...geometry[g],...pool.filter(q=>q[2]).slice(0,2),pool.find(q=>!q[2])]);i=0;records=[];deadline=Date.now()+600000;$('setup').hidden=$('results').hidden=true;$('quiz').hidden=false;render();tick();timer=setInterval(tick,200)}
+function tick(){const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('clock').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;if(!seconds)finish(true)}
+function render(){const [text,key,choices]=items[i];$('status').textContent=`${$('grade').value} · ${i+1}/5 · ${choices?'객관식':'주관식'}`;$('bar').value=i+1;$('question').textContent=text;$('feedback').hidden=$('next').hidden=true;$('submit').hidden=$('skip').hidden=false;const area=$('answers');area.replaceChildren();const group=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=choices?'정답을 하나 고르세요.':'숫자로 입력하세요. (예: -2, 0.5, 1/2)';group.append(legend);if(choices){for(const n of shuffle([key,...choices])){const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type='radio';input.name='answer';input.value=String(n);input.required=true;label.append(input,fmt(n));group.append(label)}}else{const input=document.createElement('input');input.name='answer';input.type='text';input.required=true;input.autocomplete='off';input.setAttribute('aria-label','숫자 답안');input.addEventListener('input',()=>input.setCustomValidity(''));group.append(input)}area.append(group);$('question').focus()}
+function parse(s){s=s.trim().replace(/−/g,'-');const parts=s.split('/').map(x=>x.trim());if(parts.length>2||!parts.every(x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return NaN;return parts.length===1?Number(parts[0]):Number(parts[0])/Number(parts[1])}
+function explain(node,q){for(const text of [`정답: ${fmt(q[1])}`,`개념 · ${q[3]}`,`풀이 · ${q[4]}`]){const p=document.createElement('p');p.textContent=text;node.append(p)}}
+$('form').addEventListener('submit',e=>{e.preventDefault();if(Date.now()>=deadline)return finish(true);if(records[i])return;const raw=new FormData(e.currentTarget).get('answer');if(raw===null)return;const n=parse(raw);if(!Number.isFinite(n)){const input=e.currentTarget.querySelector('input[type="text"]');if(input){input.setCustomValidity('숫자나 분수로 입력하세요. 분모에는 0을 쓸 수 없어요.');input.reportValidity()}return}const q=items[i];const ok=Math.abs(n-q[1])<1e-10;records[i]={ok,raw:q[2]?fmt(n):raw.trim()};const feedback=$('feedback');feedback.className=ok?'feedback':'feedback wrong';feedback.textContent=ok?'정답이에요!':'오답이에요. 개념과 풀이를 확인해 보세요.';if(!ok)explain(feedback,q);feedback.hidden=false;$('answers').querySelector('fieldset').disabled=true;$('submit').hidden=$('skip').hidden=true;$('next').textContent=i===4?'결과 보기':'다음 문제';$('next').hidden=false;$('next').focus()});
+function finish(timeout){if($('quiz').hidden)return;clearInterval(timer);$('quiz').hidden=true;$('results').hidden=false;const answered=records.filter(Boolean);const correct=answered.filter(r=>r.ok).length;$('score').textContent=`5문제 중 ${correct}문제 정답`;$('summary').textContent=`${timeout?'시간이 끝났어요. ':''}정답 ${correct} · 오답 ${answered.length-correct} · 미응답 ${5-answered.length}`;const review=$('review');review.replaceChildren();items.forEach((q,k)=>{const r=records[k];if(r?.ok)return;const detail=document.createElement('details');const title=document.createElement('summary');title.textContent=`${k+1}번 · ${r?'오답':'미응답'}`;const text=document.createElement('p');text.textContent=q[0];detail.append(title,text);if(r){const answer=document.createElement('p');answer.textContent=`내 답: ${r.raw}`;detail.append(answer)}explain(detail,q);review.append(detail)});$('score').focus()}
+$('skip').onclick=$('next').onclick=()=>{if(Date.now()>=deadline)return finish(true);if(i===4)return finish(false);i++;render()};$('start').onclick=$('again').onclick=start;$('change').onclick=()=>{$('results').hidden=true;$('setup').hidden=false;$('grade').focus()};
+</script></body></html>
